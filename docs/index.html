@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI sales assistant and team inbox, one system</title>
+<style>
+:root{--ink:#17202b;--mute:#5a6675;--line:#d8dee6;--bg:#eef1f5;--card:#fff;--ai:#2c4fc4;--ai-bg:#e8edfb;--human:#a3470f;--human-bg:#fbeee4;--in:#eceff3;--ok:#1d6b45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,Roboto,Arial,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--mute);max-width:75ch}
+h2{font-size:15px;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{font-weight:600;border:1px solid #bcc6d2;background:var(--card);border-radius:8px;padding:7px 12px;min-height:40px;cursor:pointer}
+button.main{background:var(--ink);border-color:var(--ink);color:#fff}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fa6ec;outline-offset:2px}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.wrap{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel>header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.log{overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:7px;height:372px}
+.m{max-width:86%;padding:7px 11px;border-radius:12px;white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start;background:var(--in)}
+.m.r{align-self:flex-end}.m.ai{background:var(--ai-bg)}.m.hu{background:var(--human-bg)}
+.m small{display:block;font-size:12px;font-weight:600}.m.ai small{color:var(--ai)}.m.hu small{color:var(--human)}
+.ev{align-self:center;text-align:center;font-size:13px;color:var(--mute)}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+input{flex:1;min-width:0;border:1px solid #bcc6d2;border-radius:8px;padding:7px 10px}
+select{border:1px solid #bcc6d2;border-radius:8px;padding:6px 8px;min-height:40px;background:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stats div{padding:10px 14px;border-right:1px solid var(--line)}.stats div:last-child{border:0}
+.stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.stats span{font-size:13px;color:var(--mute)}
+.inbox{display:grid;grid-template-columns:236px minmax(0,1fr)}
+.list{border-right:1px solid var(--line);max-height:480px;overflow-y:auto}
+.c{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 12px;font-weight:400;background:none}
+.c[aria-current=true]{background:var(--ai-bg)}.c b{display:flex;justify-content:space-between;gap:8px}
+.c p{margin:1px 0 0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch{font-size:12px;font-weight:600;color:var(--mute)}
+.need{color:var(--human);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+.tools label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.th .log{height:330px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.col{padding:10px;border-right:1px solid var(--line);min-height:112px}.col:last-child{border:0}
+.col h3{font-size:13px;margin:0 0 6px;display:flex;justify-content:space-between}
+.k{display:block;width:100%;text-align:left;font-size:13px;padding:5px 8px;margin-bottom:5px;min-height:34px;overflow:hidden;text-overflow:ellipsis}
+.note{margin:16px 0 0;font-size:14px;color:var(--mute);max-width:85ch}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.phone .log{height:300px}}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.inbox{grid-template-columns:minmax(0,1fr)}.list{border-right:0;border-bottom:1px solid var(--line);max-height:190px}
+.board{grid-template-columns:minmax(0,1fr)}.col{border-right:0;border-bottom:1px solid var(--line);min-height:0}}
+</style></head><body><main>
+<h1>One AI answers every channel. Your team steps in when it matters.</h1>
+<p class="sub">Left is the customer. Right is your team's dashboard. Press a button, or type as the customer, and watch both sides.</p>
+<div class="try" role="group" aria-label="Try a situation">
+<button class="main" data-s="order">Customer places an order</button>
+<button data-s="comment">Comment "price?" on a post</button>
+<button data-s="human">Asks for a discount</button>
+<button data-s="quiet">Lead goes quiet</button>
+</div>
+<div class="wrap">
+<section class="panel phone" aria-label="Customer"><header><h2 id="pn">Customer</h2><span class="ch" id="pc"></span></header>
+<div class="log" id="pl" aria-live="polite"></div>
+<form id="pf"><input id="pt" aria-label="Type as the customer" placeholder="Type as the customer" autocomplete="off"><button>Send</button></form></section>
+<section class="panel" aria-label="Team dashboard">
+<header><h2>Team dashboard</h2><label class="ch">Logged in as <select id="who"><option value="admin">Admin (sees all)</option><option>Mia</option><option>Tom</option></select></label></header>
+<div class="stats" id="st"></div>
+<div class="inbox"><div class="list" id="ls"></div>
+<div class="th"><div class="tools" id="tl"></div><div class="log" id="tt"></div>
+<form id="tf"><input id="ti" aria-label="Reply as the team" autocomplete="off"><button id="tb">Reply</button></form></div></div>
+<div class="board" id="bd" aria-label="Lead pipeline"></div>
+</section></div>
+<p class="note">Self-made demo by Mehmood Zafar. Harbour Desk Co. is a made-up shop with sample chats, not client work. Everything runs inside this page: simple rules pick the replies, no AI model is called and no real message is sent. In a live build the AI answers from your own product list, and a price that is not on the list goes to a person.</p>
+</main><script>
+const P=[{k:/chairs?\b/i,n:'office chair',p:280},{k:/lamps?\b/i,n:'desk lamp',p:65},{k:/desks?\b(?! lamp)/i,n:'oak desk',p:420}];
+const FAQ=[[/deliver|shipping|\bship\b/i,'Delivery in Sydney is A$35 and takes 2 to 4 days.'],[/return|refund/i,'You can return any item within 30 days if it is unused.'],[/open|hours|address|showroom/i,'The showroom is open Monday to Saturday, 9 am to 5 pm.']];
+const HUMAN=/discount|cheaper|best price|bulk|human|person|someone|manager|complain|broken|damaged/i,STAGES=['New','Contacted','Qualified','Won','Lost'];
+const $=i=>document.getElementById(i),money=n=>'A$'+n.toLocaleString('en-AU');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let id=0,run=0,cur,view;
+const mk=(name,ch,o={})=>({id:++id,name,ch,stage:'New',owner:'AI',msgs:[],secs:null,...o});
+const C=[
+mk('Ruth Kelly','WA',{stage:'Won',owner:'Mia',secs:3,msgs:[['cu','Is the oak desk in stock?'],['ai','Yes, the oak desk is A$420. Would you like to order one?'],['cu','Can I pick it up today?'],['Mia','Hi Ruth, yes, it is ready at the showroom until 5 pm.'],['cu','Great, paid. Thank you']]}),
+mk('Dev Shah','FB',{stage:'Qualified',owner:'Tom',secs:4,msgs:[['cu','I need 6 chairs for an office'],['ai','6 x office chair is A$1,680. What is your name and suburb?'],['cu','Dev, Parramatta'],['Tom','Thanks Dev, I will call you at 2 pm about delivery.']]}),
+mk('Olivia Tran','IG',{stage:'Lost',owner:'AI',secs:2,msgs:[['cu','Do you sell sofas?'],['ai','We do not sell sofas, only desks, chairs and lamps.'],['cu','Ok no worries']]})];
+function add(c,by,t){c.msgs.push([by,t]);if(by==='cu')c.at=Date.now();else if(by!=='ev'&&c.secs===null)c.secs=Math.max(1,Math.round((Date.now()-(c.at||Date.now()))/1000));draw()}
+// the assistant: one customer message in, replies out
+function brain(c,x){
+ if(c.step==='name'&&!HUMAN.test(x)&&!/\?/.test(x)){c.step='done';c.stage='Qualified';const nm=x.split(/[,.]/)[0].replace(/^(i'?m|i am|my name is|it'?s)\s+/i,'').trim();
+  if(nm&&nm.length<25&&c.name==='You'){c.name=nm}
+  return['Thanks '+(nm.length<25?nm:'')+'. Order noted: '+c.order+'. The team will send the payment link shortly.']}
+ if(HUMAN.test(x)){c.need=1;if(c.stage==='New')c.stage='Contacted';return['I cannot promise that myself, so I am passing you to someone on the team. They can see this whole chat.']}
+ const out=[],it=P.find(p=>p.k.test(x)),q=+(x.match(/\b(\d{1,3})\b/)||[])[1]||1;
+ for(const[k,a]of FAQ)if(k.test(x))out.push(a);
+ if(it){c.last=it;if(/order|buy|want|need|take|get me/i.test(x)){c.order=q+' x '+it.n+', '+money(q*it.p);c.step='name';out.push(q+' x '+it.n+' is '+money(q*it.p)+'. What is your name and suburb?')}
+  else out.push('The '+it.n+' is '+money(it.p)+' and it is in stock. Would you like to order one?')}
+ else if(c.last&&/^\s*(yes|yeah|yep|ok|sure|please)\b/i.test(x)&&!c.order){c.order='1 x '+c.last.n+', '+money(c.last.p);c.step='name';out.push('Great. What is your name and suburb?')}
+ if(!out.length&&/price|how much|cost/i.test(x))out.push('Oak desk A$420, office chair A$280, desk lamp A$65. Which one do you like?');
+ if(!out.length&&/^\s*(hi|hello|hey|good (morning|evening))\b/i.test(x))out.push('Hi, welcome to Harbour Desk Co. Are you looking for a desk, a chair or a lamp?');
+ if(!out.length&&/thank|cheers|great|perfect/i.test(x))out.push('You are welcome.');
+ if(!out.length){c.need=1;out.push('I do not have that in my notes, so I will not guess. Someone on the team will answer you here.')}
+ if(c.stage==='New')c.stage='Contacted';return out}
+async function say(c,x,r){add(c,'cu',x);if(c.owner!=='AI')return;await wait(1000);if(r!==undefined&&r!==run)return;if(c.owner!=='AI')return;
+ for(const t of brain(c,x)){add(c,'ai',t);await wait(500)}}
+function start(name,ch){const c=mk(name,ch);C.unshift(c);cur=view=c;$('who').value='admin';draw();return c}
+const S={
+async order(r){const c=start('Hannah Moore','WA');for(const x of['Hi, how much is the office chair?','I want 2 chairs. Do you deliver?','Hannah, Newtown']){await wait(700);if(r!==run)return;await say(c,x,r);await wait(700);if(r!==run)return}},
+async comment(r){const c=start('Jack Wilson','IG');await wait(500);if(r!==run)return;add(c,'ev','Jack commented on your post: "price?"');await wait(900);if(r!==run)return;c.stage='Contacted';c.at=Date.now()-1000;add(c,'ev','Public reply: "Hi Jack, just sent you a message."');add(c,'ai','Hi Jack, you asked about the price. Oak desk A$420, office chair A$280, desk lamp A$65. Which one do you like?');await wait(1500);if(r!==run)return;await say(c,'The desk',r)},
+async human(r){const c=start('Priya Nair','FB');await wait(500);if(r!==run)return;await say(c,'Any discount if I buy 10 desks?',r);await wait(300);if(r!==run)return;add(c,'ev','The team is alerted. Press "Take over" in the dashboard.')},
+async quiet(r){const c=start('Sam Lee','WA');await wait(500);if(r!==run)return;await say(c,'How much is the desk lamp?',r);await wait(900);if(r!==run)return;add(c,'ev','No answer for 20 hours (sped up)');await wait(900);if(r!==run)return;add(c,'ai','Hi Sam, are you still looking at the desk lamp? It is A$65 and in stock. I can hold one for you.');await wait(1300);if(r!==run)return;await say(c,'Yes please',r)}};
+const el=(t,cl,x)=>{const e=document.createElement(t);if(cl)e.className=cl;if(x!=null)e.textContent=x;return e};
+function thread(box,c,side){box.replaceChildren();if(!c)return;for(const[b,t]of c.msgs){if(b==='ev'){box.append(el('div','ev',t));continue}
+ const mine=side==='cu'?b==='cu':b!=='cu',d=el('div','m'+(mine?' r':'')+(b==='ai'?' ai':b!=='cu'?' hu':''));if(b!=='cu')d.append(el('small','',b==='ai'?'AI':b));d.append(t);box.append(d)}box.scrollTop=box.scrollHeight}
+const seen=()=>{const w=$('who').value;return w==='admin'?C:C.filter(c=>c.owner===w||c.need)};
+function draw(){const v=seen();if(!v.includes(view))view=v[0];
+ $('pn').textContent=cur?cur.name:'Customer';$('pc').textContent=cur?({WA:'WA chat',IG:'IG direct message',FB:'FB page message'})[cur.ch]:'';thread($('pl'),cur,'cu');
+ const an=v.filter(c=>c.secs!==null),won=v.filter(c=>c.stage==='Won').length;
+ $('st').replaceChildren(...[[v.length,'Chats today'],[an.length?Math.round(an.reduce((a,c)=>a+c.secs,0)/an.length)+' s':'-','Average first reply'],[v.length?Math.round(won/v.length*100)+'%':'-','Won'],[v.filter(c=>c.need).length,'Waiting for a person']].map(([b,s])=>{const d=el('div');d.append(el('b','',b),el('span','',s));return d}));
+ $('ls').replaceChildren(...v.map(c=>{const b=el('button','c'),h=el('b'),l=c.msgs.at(-1);b.setAttribute('aria-current',c===view);h.append(el('span','',c.name),el('span','ch',c.ch));b.append(h,el('p',c.need?'need':'',c.need?'Needs a person':(l?(l[0]==='cu'||l[0]==='ev'?'':l[0]==='ai'?'AI: ':l[0]+': ')+l[1]:'')));b.onclick=()=>{view=c;draw()};return b}));
+ const c=view,tl=$('tl');tl.replaceChildren();$('ti').disabled=$('tb').disabled=!c||c.owner==='AI';$('ti').placeholder=c&&c.owner!=='AI'?'Reply as '+c.owner:'AI is answering. Take over to type.';
+ if(c){const t=el('button',c.owner==='AI'?'main':'',c.owner==='AI'?'Take over':'Give back to AI');t.onclick=()=>{if(c.owner==='AI'){c.owner=$('who').value==='admin'?'Mia':$('who').value;c.need=0;add(c,'ev',c.owner+' took over from the AI')}else{c.owner='AI';add(c,'ev','AI is answering again')}};
+  const sel=(lab,opts,val,fn)=>{const l=el('label','',lab),s=el('select');for(const o of opts)s.append(new Option(o,o,false,o===val));s.onchange=()=>{fn(s.value);draw()};l.append(s);return l};
+  tl.append(t,sel('Assigned to',['AI','Mia','Tom'],c.owner,x=>{c.owner=x;if(x!=='AI')c.need=0}),sel('Stage',STAGES,c.stage,x=>c.stage=x))}
+ thread($('tt'),c,'team');
+ $('bd').replaceChildren(...STAGES.map(s=>{const d=el('div','col'),h=el('h3'),a=v.filter(c=>c.stage===s);h.append(el('span','',s),el('span','',a.length));d.append(h,...a.map(c=>{const b=el('button','k',c.name+(c.order?', '+c.order.split(', ')[1]:''));b.onclick=()=>{view=c;draw()};return b}));return d}))}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>S[b.dataset.s](++run));
+$('pf').onsubmit=e=>{e.preventDefault();const x=$('pt').value.trim();if(!x)return;$('pt').value='';run++;if(!cur||!cur.mine){const c=start('You','WA');c.mine=1}view=cur;say(cur,x)};
+$('tf').onsubmit=e=>{e.preventDefault();const x=$('ti').value.trim();if(!x||!view||view.owner==='AI')return;$('ti').value='';add(view,view.owner,x)};
+$('who').onchange=draw;draw();S.order(++run);
+</script></body></html>
